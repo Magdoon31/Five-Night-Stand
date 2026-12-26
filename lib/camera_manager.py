@@ -97,15 +97,18 @@ def camera_manager(width, height, room_positions, mouse_pos, SelectedCam):
     return SelectedCam
 
 
-def door_manager(door_positions, mouse_pos, LockedDoor, DoorTimer):
+def door_manager(width, height, door_positions, mouse_pos, LockedDoor, DoorTimer):
+    door_width = 0.03125 * width
+    door_height = 0.0204 * height
+
     if (
         door_positions["DA"][0]
         <= mouse_pos[0]
-        <= door_positions["DA"][0] + 60
+        <= door_positions["DA"][0] + door_width
         and
         door_positions["DA"][1]
         <= mouse_pos[1]
-        <= door_positions["DA"][1] + 22
+        <= door_positions["DA"][1] + door_height
     ):
         if LockedDoor == "DA":
             LockedDoor = None
@@ -117,11 +120,11 @@ def door_manager(door_positions, mouse_pos, LockedDoor, DoorTimer):
     elif (
         door_positions["E"][0]
         <= mouse_pos[0]
-        <= door_positions["E"][0] + 60
+        <= door_positions["E"][0] + door_width
         and
         door_positions["E"][1]
         <= mouse_pos[1]
-        <= door_positions["E"][1] + 22
+        <= door_positions["E"][1] + door_height
     ):
         if LockedDoor == "E":
             LockedDoor = None
@@ -133,11 +136,11 @@ def door_manager(door_positions, mouse_pos, LockedDoor, DoorTimer):
     elif (
         door_positions["UH"][0]
         <= mouse_pos[0]
-        <= door_positions["UH"][0] + 60
+        <= door_positions["UH"][0] + door_width
         and
         door_positions["UH"][1]
         <= mouse_pos[1]
-        <= door_positions["UH"][1] + 22
+        <= door_positions["UH"][1] + door_height
     ):
         if LockedDoor == "UH":
             LockedDoor = None

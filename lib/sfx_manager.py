@@ -1,8 +1,6 @@
-import random, pygame
+import pygame
+from lib.ambience_manager import AmbienceManager, AmbienceSound
 pygame.mixer.init()
-door_squeak = [pygame.mixer.Sound("assets/SOUND/door squeak1.mp3"), pygame.mixer.Sound("assets/SOUND/door squeak2.mp3")]
-clock_chime = pygame.mixer.Sound("assets/SOUND/clockchimes.mp3")
-light = pygame.mixer.Sound("assets/SOUND/light_flickering.mp3")
 flashlight_sfx = pygame.mixer.Sound("assets/SOUND/flashlight.mp3")
 
 sounds = {
@@ -37,41 +35,32 @@ sounds = {
 
 sfx_volume = 1.0
 
-# random ambience sfx 
-sfx_timer = 0
-door_squeak_channel = None
-sfx_on = False
+# random ambience sfx (czestotliwosc: AMBIENCE_BOOST w lib/ambience_manager.py)
 flashlight_sfx_status = False
-clock_chime_channel = None
-light_channel = None
+ambience = AmbienceManager([
+    AmbienceSound(["assets/SOUND/door squeak1.mp3", "assets/SOUND/door squeak2.mp3"], only_cam=True, boosted=False),
+    AmbienceSound(["assets/SOUND/clockchimes.mp3"]),
+    AmbienceSound(["assets/SOUND/light_flickering.mp3"], only_cam=True),
+    AmbienceSound(["assets/SOUND/pipes_groan.mp3"]),
+    AmbienceSound(["assets/SOUND/wind_draft.mp3"])
+])
 
 def random_ambience_sfx(CamON):
-    global sfx_timer, sfx_on, door_squeak_channel, clock_chime, light, clock_chime_channel, light_channel
-    sfx_timer += 1
-    if sfx_timer >= 100:
-        sfx_timer = 0
-        if not sfx_on:
-            SFXrnd = random.randint(1, 2000)
-            if SFXrnd == 1 and CamON:
-                sfx_on = True
-                door_squeak_channel = door_squeak[random.randint(0, len(door_squeak) - 1)].play()
-            if SFXrnd == 2:
-                sfx_on = True
-                clock_chime_channel = clock_chime.play()
-            if SFXrnd == 3 and CamON:
-                sfx_on = True
-                light_channel = light.play()
-    if (door_squeak_channel and not door_squeak_channel.get_busy()) or (clock_chime_channel and not clock_chime_channel.get_busy()) or (light_channel and not light_channel.get_busy()):
-        sfx_on = False
+    ambience.update(CamON)
+
 def play(name):  
     sounds[name].play()
 
 def stop():
     for sound in sounds.values():
         sound.stop()
+    ambience.stop()
+    flashlight(False)
 def volume_update():
     for sound in sounds.values():
         sound.set_volume(sfx_volume)
+    ambience.set_volume(sfx_volume)
+    flashlight_sfx.set_volume(sfx_volume)
 
 def flashlight(flashlight_toogle):
     global flashlight_sfx_status

@@ -1,5 +1,6 @@
 import pygame
 import heapq
+from lib.screen_scaler import VirtualScreen
 
 pygame.init()
 pygame.mixer.init()
@@ -190,7 +191,9 @@ def minigame(nr):
         
     car_stage = 0
     clock = pygame.time.Clock()
-    SCREEN = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    window = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    virtual_screen = VirtualScreen(window)
+    SCREEN = virtual_screen.surface
 
     player_sprite = 0
     timer = 0
@@ -647,7 +650,7 @@ def minigame(nr):
                 text_render.set_alpha(255 - end_text_alpha)
                 SCREEN.blit(text_render,(width // 2 - text_render.get_width() // 2, (start_y + i * line_height)*(1.25 if door else 1.0)))
 
-        pygame.display.update()
+        virtual_screen.update()
         timer += 1
         if nr < 4:
             dt = clock.tick(5)
@@ -655,7 +658,7 @@ def minigame(nr):
             dt = clock.tick(30)
         if minigame_on == False:
             for i in range (500):
-                SCREEN.fill((0,0,0))
+                window.fill((0,0,0))
                 pygame.display.update()
     if nr < 4:
         if nr == 2:

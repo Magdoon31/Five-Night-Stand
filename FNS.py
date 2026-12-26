@@ -7,6 +7,7 @@ import lib.locust as locust
 from lib.menu_manager import menu_GUI
 from lib.music_manager import play_music, music_stop
 from lib.settings_manager import image_render, settings_data_render, settings_data_save, settings_logic, settings_render
+from lib.screen_scaler import ScreenScaler
 from minigames.minigame1 import minigame
 
 pygame.init()
@@ -22,6 +23,7 @@ flash_frame = 0
 monitor_imgs = []
 
 width, height = SCREEN.get_size()
+scale = ScreenScaler(width, height)
 
 al_counter_on, show_timer_on = settings_data_render()
 
@@ -33,6 +35,8 @@ for i in range(1,204):  #flashlight video in tutorial
 CamBackground = []
 for i in range(1, 47):
         img = pygame.image.load(f"assets/VIDEO/camera_BACK_frames/frame_{i:04d}.png").convert()
+        if img.get_size() != (width, height):
+            img = pygame.transform.scale(img, (width, height)).convert()
         CamBackground.append(img)
 for i in range(1, 6):
         img = pygame.image.load(f"assets/IMAGE/camera/monitor{i}.png").convert_alpha()
@@ -83,6 +87,7 @@ while game_on:
     sfx.volume_update()
 
     face_room_img = pygame.image.load("assets/IMAGE/Face_room.png").convert_alpha()
+    face_room_img = scale.image(face_room_img)
     face_jumpscare = pygame.image.load("assets/IMAGE/Face.png").convert_alpha()
     face_jumpscare = pygame.transform.scale(face_jumpscare,(width*0.7,height))
     running = True
@@ -121,7 +126,8 @@ while game_on:
     audio_lure_button_rect = pygame.Rect(width*0.18, height*0.3, width*0.095, height*0.08)
     
 
-    cameraMove = 15
+    cameraMove = scale.x(15)
+    CamLimit = -int(width*0.26)
     CamON = False
     CamX = width//-8
     
@@ -154,13 +160,13 @@ while game_on:
     girl_kill_timer = 0
     face_offset = 0
 
-    font_small = pygame.font.Font("assets/FONTS/witchwoode/Witchwoode-Regular.otf", 26)
-    font = pygame.font.Font("assets/FONTS/witchwoode/Witchwoode-Regular.otf", 52)
-    font_title = pygame.font.Font("assets/FONTS/witchwoode/Witchwoode-Regular.otf", 92)
-    fancy_font = pygame.font.Font("assets/FONTS/moglandemo.regular.ttf", 52)
-    fancy_font_title = pygame.font.Font("assets/FONTS/moglandemo.regular.ttf", 72)
-    timer_font = pygame.font.Font("assets/FONTS/Roboto-Light.ttf", 52)
-    timer_font_small = pygame.font.Font("assets/FONTS/Roboto-Light.ttf", 32)
+    font_small = pygame.font.Font("assets/FONTS/witchwoode/Witchwoode-Regular.otf", scale.size(26))
+    font = pygame.font.Font("assets/FONTS/witchwoode/Witchwoode-Regular.otf", scale.size(52))
+    font_title = pygame.font.Font("assets/FONTS/witchwoode/Witchwoode-Regular.otf", scale.size(92))
+    fancy_font = pygame.font.Font("assets/FONTS/moglandemo.regular.ttf", scale.size(52))
+    fancy_font_title = pygame.font.Font("assets/FONTS/moglandemo.regular.ttf", scale.size(72))
+    timer_font = pygame.font.Font("assets/FONTS/Roboto-Light.ttf", scale.size(52))
+    timer_font_small = pygame.font.Font("assets/FONTS/Roboto-Light.ttf", scale.size(32))
     menu = True
 
     image_render(SCREEN,width,height)
@@ -175,7 +181,7 @@ while game_on:
             nightmare_beaten = progress_data[5]
             deaf_mode_beaten = progress_data[7]
             deaf_unlocked = progress_data[9]
-        except IndexError or ValueError:
+        except (IndexError, ValueError):
             with open("lib/text/progres/game.txt", "w+") as progress:
                 progress.write("Night\n1\n")
                 progress.write("Extras\nFalse\n")
@@ -194,7 +200,7 @@ while game_on:
                 progress.write("Nightmare\nFalse\n")
                 progress.write("deaf_mode_beaten:\nFalse\n")
                 progress.write("deaf_unlocked:\nFalse")
-    except FileNotFoundError:
+    except (FileNotFoundError, UnicodeDecodeError):
         with open("lib/text/progres/game.txt", "w+") as progress:
             progress.write("Night\n1\n")
             progress.write("Extras\nFalse\n")
@@ -230,7 +236,7 @@ while game_on:
     girl_arrow_up_rect = pygame.Rect(((width//5.5)*3.5)+girl_AI.get_width()*1.05, height//2.1 - arrow_up.get_height()*1.2, arrow_up.get_width(), arrow_up.get_height())
     girl_arrow_down_rect = pygame.Rect(((width//5.5)*3.5)+girl_AI.get_width()*1.05, height//2.1 + arrow_down.get_height()*0.2, arrow_down.get_width(), arrow_down.get_height())
     start_text = pygame.font.Font.render(font_title, "Start", True, (255,255,255))
-    start_rect = start_text.get_rect(topleft=(width//2 - 200,height//2 + 320))
+    start_rect = start_text.get_rect(topleft=(width//2 - scale.x(200),height//2 + scale.y(320)))
     block_img = pygame.image.load("assets/IMAGE/block.png")
     block_img = pygame.transform.scale(block_img,(width*0.27-width*0.18,height*0.49 - height*0.41))
     battery_img = [
@@ -273,7 +279,7 @@ while game_on:
     "It gets closer.\nThen farther.\nThen closer again.\n\nIf it gets close to your door, use the Audio Lure.\n",
     "If it pushes the door, use the flashlight on the side you heard it from.\n\nAnd i think that's all.\n\n...probably.\n"
 ]
-    tutorial_font = pygame.font.Font("assets/FONTS/Kinnora.otf", 46)
+    tutorial_font = pygame.font.Font("assets/FONTS/Kinnora.otf", scale.size(46))
 
 
 
@@ -336,53 +342,53 @@ while game_on:
 
             if extra:
             # Nightmare btn
-                pygame.draw.rect(SCREEN, (255,255,255),(width//2 - 450,height//2-200,30,30), 0 if nightmare else 2)
+                pygame.draw.rect(SCREEN, (255,255,255),(width//2 - scale.x(450),height//2 - scale.y(200),scale.size(30),scale.size(30)), 0 if nightmare else 2)
                 nightmare_text = pygame.font.Font.render(fancy_font, "Nightmare", True, (255,255,255))
-                nightmare_text_rect = pygame.Rect(width//2 - 450,height//2 - 215,nightmare_text.get_width() + 50,nightmare_text.get_height())
-                SCREEN.blit(nightmare_text, (width//2 - 400,height//2 - 215))
+                nightmare_text_rect = pygame.Rect(width//2 - scale.x(450),height//2 - scale.y(215),nightmare_text.get_width() + scale.x(50),nightmare_text.get_height())
+                SCREEN.blit(nightmare_text, (width//2 - scale.x(400),height//2 - scale.y(215)))
 
             # radar btn
                 if not nightmare:
-                    pygame.draw.rect(SCREEN, (255,255,255),(width//2 - 450, height//2,30,30), 0 if radar else 2)
+                    pygame.draw.rect(SCREEN, (255,255,255),(width//2 - scale.x(450), height//2,scale.size(30),scale.size(30)), 0 if radar else 2)
                     radar_text = pygame.font.Font.render(fancy_font, "Radar", True, (255,255,255))
-                    radar_text_rect = pygame.Rect(width//2 - 450, height//2-15,radar_text.get_width() + 50,radar_text.get_height())
-                    SCREEN.blit(radar_text, (width//2 - 400, height//2 - 15))
+                    radar_text_rect = pygame.Rect(width//2 - scale.x(450), height//2 - scale.y(15),radar_text.get_width() + scale.x(50),radar_text.get_height())
+                    SCREEN.blit(radar_text, (width//2 - scale.x(400), height//2 - scale.y(15)))
 
             # dark_mode btn
-                pygame.draw.rect(SCREEN, (255,255,255),(width//2 - 450, height//2+200,30,30), 0 if dark_mode else 2)
+                pygame.draw.rect(SCREEN, (255,255,255),(width//2 - scale.x(450), height//2 + scale.y(200),scale.size(30),scale.size(30)), 0 if dark_mode else 2)
                 dark_mode_text = pygame.font.Font.render(fancy_font, "Dark Mode", True, (255,255,255))
-                dark_mode_text_rect = pygame.Rect(width//2 - 450, height//2 + 200,dark_mode_text.get_width() + 50,dark_mode_text.get_height())
-                SCREEN.blit(dark_mode_text, (width//2 - 400, height//2 + 185))
+                dark_mode_text_rect = pygame.Rect(width//2 - scale.x(450), height//2 + scale.y(200),dark_mode_text.get_width() + scale.x(50),dark_mode_text.get_height())
+                SCREEN.blit(dark_mode_text, (width//2 - scale.x(400), height//2 + scale.y(185)))
 
             # inverted_controls btn
-                pygame.draw.rect(SCREEN, (255,255,255),(width//2, height//2 - 200,30,30), 0 if inverted_controls else 2)
+                pygame.draw.rect(SCREEN, (255,255,255),(width//2, height//2 - scale.y(200),scale.size(30),scale.size(30)), 0 if inverted_controls else 2)
                 inverted_controls_text = pygame.font.Font.render(fancy_font, "Inverted controls", True, (255,255,255))
-                inverted_controls_text_rect = pygame.Rect(width//2, height//2 - 200,inverted_controls_text.get_width() + 50,inverted_controls_text.get_height())
-                SCREEN.blit(inverted_controls_text, (width//2 + 50 , height//2 - 215))
+                inverted_controls_text_rect = pygame.Rect(width//2, height//2 - scale.y(200),inverted_controls_text.get_width() + scale.x(50),inverted_controls_text.get_height())
+                SCREEN.blit(inverted_controls_text, (width//2 + scale.x(50) , height//2 - scale.y(215)))
 
             # Short_night btn
-                pygame.draw.rect(SCREEN, (255,255,255),(width//2, height//2,30,30), 0 if short_night else 2)
+                pygame.draw.rect(SCREEN, (255,255,255),(width//2, height//2,scale.size(30),scale.size(30)), 0 if short_night else 2)
                 short_night_text = pygame.font.Font.render(fancy_font, "Short Night", True, (255,255,255))
-                short_night_text_rect = pygame.Rect(width//2, height//2-15,short_night_text.get_width() + 50,short_night_text.get_height())
-                SCREEN.blit(short_night_text, (width//2 + 50, height//2 - 15))
+                short_night_text_rect = pygame.Rect(width//2, height//2 - scale.y(15),short_night_text.get_width() + scale.x(50),short_night_text.get_height())
+                SCREEN.blit(short_night_text, (width//2 + scale.x(50), height//2 - scale.y(15)))
 
             # Battery btn
-                pygame.draw.rect(SCREEN, (255,255,255),(width//2, height//2+200,30,30), 0 if battery else 2)
+                pygame.draw.rect(SCREEN, (255,255,255),(width//2, height//2 + scale.y(200),scale.size(30),scale.size(30)), 0 if battery else 2)
                 battery_text = pygame.font.Font.render(fancy_font, "Battery", True, (255,255,255))
-                battery_text_rect = pygame.Rect(width//2, height//2 + 200,battery_text.get_width() + 50,battery_text.get_height())
-                SCREEN.blit(battery_text, (width//2 + 50, height//2 + 185))
+                battery_text_rect = pygame.Rect(width//2, height//2 + scale.y(200),battery_text.get_width() + scale.x(50),battery_text.get_height())
+                SCREEN.blit(battery_text, (width//2 + scale.x(50), height//2 + scale.y(185)))
 
                 
 
             elif play:
 
-                SCREEN.blit(pygame.font.Font.render(font,f"Night {night}",True,(255,255,255)),(width//2 - 100,height//1.45))
+                SCREEN.blit(pygame.font.Font.render(font,f"Night {night}",True,(255,255,255)),(width//2 - scale.x(100),height//1.45))
                 if not nightmare and not radar and not dark_mode and not inverted_controls and not short_night and not battery:
-                    SCREEN.blit(start_text, (width//2 - 120,height//1.3))
-                    start_btn = pygame.draw.rect(SCREEN, (255,255,255), (width//2 - 170,height//1.3,start_rect.width+90, start_rect.height+10), 3)
+                    SCREEN.blit(start_text, (width//2 - scale.x(120),height//1.3))
+                    start_btn = pygame.draw.rect(SCREEN, (255,255,255), (width//2 - scale.x(170),height//1.3,start_rect.width+scale.x(90), start_rect.height+scale.y(10)), 3)
                 else:
                     extra_error_text = pygame.font.Font.render(font_small, "Turn off Extras to play normal nights", True, (100,100,100))
-                    SCREEN.blit(extra_error_text, (width//2-230, height//1.3))
+                    SCREEN.blit(extra_error_text, (width//2-scale.x(230), height//1.3))
 
 
                 tutorial_text = pygame.font.Font.render(fancy_font, "Tutorial", True, (255,90,90) if deaf_unlocked == "True" else (255,255,255))
@@ -409,8 +415,8 @@ while game_on:
                 if enemies['girl']['AI'] != 0:
                     SCREEN.blit(girl_AI_text, ((width//5.5)*3.5 + girl_AI.get_width()//2-girl_AI_text.get_width()//2, height//2.1 + girl_AI.get_height()//1.7))
 
-                SCREEN.blit(start_text, (width//2 - 120,height//1.2))
-                start_btn = pygame.draw.rect(SCREEN, (255,255,255), (width//2 - 170,height//1.2,start_rect.width+90, start_rect.height+10), 3)
+                SCREEN.blit(start_text, (width//2 - scale.x(120),height//1.2))
+                start_btn = pygame.draw.rect(SCREEN, (255,255,255), (width//2 - scale.x(170),height//1.2,start_rect.width+scale.x(90), start_rect.height+scale.y(10)), 3)
 
                 if not nightmare:
                     # The Guy arrows
@@ -459,7 +465,7 @@ while game_on:
             SCREEN.blit(pygame.font.Font.render(tutorial_font,tutorial_texts[3],True,(255,255,255)),(width*0.05,height*0.28))
             SCREEN.blit(pygame.transform.scale(CamPlan,(int(width*0.57),int(height*0.75))),(width*0.26,height*0.28))
 
-            pygame.draw.circle(SCREEN,(255,255,255),(int(width*0.71),int(height*0.59)),40,3)
+            pygame.draw.circle(SCREEN,(255,255,255),(int(width*0.71),int(height*0.59)),scale.size(40),3)
 
             pygame.draw.line(SCREEN,(255,40,40),(int(width*0.72),int(height*0.59)),(int(width*0.75),int(height*0.57)),3)
             pygame.draw.line(SCREEN,(255,40,40),(int(width*0.72),int(height*0.59)),(int(width*0.72),int(height*0.57)),3)
@@ -630,7 +636,7 @@ while game_on:
     if enemies["The_guy"]["AI"] == 0:
         enemies["The_guy"]["room"] = None
 
-    if enemies["The_guy"]["AI"] == 20 and enemies["Face"]["AI"] == 15 and enemies["girl"]["AI"] == 0:
+    if custom_night and enemies["The_guy"]["AI"] == 20 and enemies["Face"]["AI"] == 15 and enemies["girl"]["AI"] == 0:
         nightmare = False
         radar = False
         dark_mode = False
@@ -723,7 +729,7 @@ while game_on:
                         SelectedCam = camera_manager(width, height, room_positions, mouse_pos, SelectedCam)
                 # Door locking
                     if DoorTimer == 0:
-                        LockedDoor, DoorTimer = door_manager(door_positions, mouse_pos, LockedDoor, DoorTimer)
+                        LockedDoor, DoorTimer = door_manager(width, height, door_positions, mouse_pos, LockedDoor, DoorTimer)
 
                 else:
                     if audio_lure_button_rect.collidepoint(mouse_pos):
@@ -841,12 +847,12 @@ while game_on:
                     CamX += cameraMove
                     if CamX > 0:
                         CamX = 0
-                    if CamX < -500:
-                        CamX = -500
+                    if CamX < CamLimit:
+                        CamX = CamLimit
                 if key[pygame.K_a]:
                     CamX -= cameraMove
-                    if CamX < -500:
-                        CamX = -500
+                    if CamX < CamLimit:
+                        CamX = CamLimit
                     if CamX > 0:
                         CamX = 0
             else:
@@ -854,12 +860,12 @@ while game_on:
                     CamX += cameraMove
                     if CamX > 0:
                         CamX = 0
-                    if CamX < -500:
-                        CamX = -500
+                    if CamX < CamLimit:
+                        CamX = CamLimit
                 if key[pygame.K_d]:
                     CamX -= cameraMove
-                    if CamX < -500:
-                        CamX = -500
+                    if CamX < CamLimit:
+                        CamX = CamLimit
                     if CamX > 0:
                         CamX = 0
         if animating:
@@ -873,7 +879,7 @@ while game_on:
                 CamON = turning_on
         if animating:
             if turning_on:
-                SCREEN.blit(monitor_imgs[anim_frame], (-40, 0))
+                SCREEN.blit(monitor_imgs[anim_frame], (scale.x(-40), 0))
                 if enemies["locust"]["room"] == "breath" and enemies["locust"]["AI"] == 1:
                     enemies["locust"]["room"] = "DB"
                     locust.attack = 0
@@ -882,7 +888,7 @@ while game_on:
                     Jumpscare = True
             else:
                 SCREEN.blit(room_img, (CamX, 0))
-                SCREEN.blit(monitor_imgs[4 - anim_frame], (-40, 0))
+                SCREEN.blit(monitor_imgs[4 - anim_frame], (scale.x(-40), 0))
                 if enemies["locust"]["room"] == "camera_static" and enemies["locust"]["AI"] == 1:
                     enemies["locust"]["room"] = "DB"
                     locust.attack = 0
@@ -928,7 +934,7 @@ while game_on:
                 al_count_text = pygame.font.Font.render(timer_font_small, f"{max(100 - (enemies['The_guy']["AI"]/5 * The_guy.ALUsed),0)}%", True, (180,180,180))
                 SCREEN.blit(al_count_text,(width*0.05, height*(0.14 if show_timer_on else 0.11)))
             if enemies["locust"]["room"] == "camera_static" and enemies["locust"]["AI"] == 1:
-                SCREEN.blit(locust_camera,(410,-10))
+                SCREEN.blit(locust_camera,(scale.x(410),scale.y(-10)))
             pygame.display.update()
 #Room screen render
         else:                   
@@ -963,7 +969,7 @@ while game_on:
             if enemies["Face"]["alpha"] >= 255:
                 Jumpscare = True
             if enemies["locust"]["room"] == "breath" and enemies["locust"]["AI"] == 1:
-                SCREEN.blit(room_locust,(890+CamX,120))
+                SCREEN.blit(room_locust,(scale.x(890)+CamX,scale.y(120)))
 
 
         sfx.flashlight(flashlight_toogle)
@@ -973,11 +979,11 @@ while game_on:
         if flashlight_toogle and enemies["locust"]["AI"] == 1:
             if enemies["locust"]["room"] == "breath":
                 Jumpscare = True
-            elif enemies["locust"]["room"] == "doorL" and CamX > -200:
+            elif enemies["locust"]["room"] == "doorL" and CamX > scale.x(-200):
                 enemies["locust"]["room"] = "DB"
                 locust.attack = 0
                 the_guy_move_timer = 0
-            elif enemies["locust"]["room"] == "doorR" and CamX < -300:
+            elif enemies["locust"]["room"] == "doorR" and CamX < scale.x(-300):
                 enemies["locust"]["room"] = "DB"
                 locust.attack = 0
                 the_guy_move_timer = 0     
@@ -988,9 +994,9 @@ while game_on:
             SCREEN.blit(accurate_room_img, (CamX, 0))
             if enemies["Face"]["alpha"] >= 255:
                 SCREEN.blit(pygame.transform.scale(pygame.image.load("assets/IMAGE/RoomDark.png"),(width*1.26,height)),(CamX,0))
-                SCREEN.blit(face_jumpscare,(300,0))
+                SCREEN.blit(face_jumpscare,(scale.x(300),0))
             elif enemies["locust"]["AI"] == 1:
-                SCREEN.blit((locust_camera),(410,-10))
+                SCREEN.blit((locust_camera),(scale.x(410),scale.y(-10)))
             else:
                 SCREEN.blit(The_guy_jumpscare, (0, 0))
             Jumpscare = False
@@ -1040,11 +1046,11 @@ while game_on:
         girl_kill_timer -= 1
         if girl_kill_timer < 0:
             girl_kill_timer = 0
-        if enemies["girl"]["room"] == "C" and timer % 12 == 0 and CamON and ScanTimer <= 800:
-            enemies["girl"]["room"], enemies["girl"]["pos"] = girl.girl_try_movement(girl_AI_value,height)
+        if enemies["girl"]["room"] == "C" and not girl_disappearing and timer % 12 == 0 and CamON and ScanTimer <= 800:
+            enemies["girl"]["room"], enemies["girl"]["pos"] = girl.girl_try_movement(girl_AI_value,height,nightmare)
             if enemies["girl"]["room"] == "You":
-                girl_kill_timer = 150 if not nightmare else 120
-        elif enemies["girl"]["room"] == "You" and timer % 30 == 0 and girl_kill_timer == 0:
+                girl_kill_timer = 150 if not nightmare else 180
+        elif enemies["girl"]["room"] == "You" and (timer % 30 == 0 or nightmare) and girl_kill_timer == 0:
             ScanTimer, power_down = girl.girl_try_sabotage(girl_AI_value, nightmare, ScanTimer)
             if ScanTimer > 900:
                 enemies["girl"]["room"] = "C"

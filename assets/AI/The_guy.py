@@ -8,7 +8,35 @@ ALUsed = 0
 AudioLureConnections = {"E" : ["BH","DB","UH"], "DB": ["E","UH","DA"], "DA":["DB","LH","A"], "LH": ["DA","A","C"], "C": ["LH"], "BR":["UH", "LoH", "BH"], "BH": ["E","BR"], "A": ["DA","LH"]
 }
 
-def move(room, AI,LockedDoor,nightmare = False, AudioLure = False):
+class ExitBag:
+    """Losuje wyjscia bez powtorek - kazde musi byc uzyte, zanim ktores sie powtorzy."""
+
+    def __init__(self, exits):
+        self.exits = exits
+        self.left = list(exits)
+
+    def reset(self):
+        self.left = list(self.exits)
+
+    def use(self, room):
+        if room in self.left:
+            self.left.remove(room)
+        if not self.left:
+            self.reset()
+
+    def draw(self, skip = None):
+        # skip - pokoj, do ktorego nie moze teraz pojsc (nieudany wabik)
+        choices = [room for room in self.left if room != skip]
+        if not choices:
+            choices = [room for room in self.exits if room != skip]
+        choice = random.choice(choices)
+        self.use(choice)
+        return choice
+
+# wyjscia z jadalni B w trybie Nightmare
+DB_exits = ExitBag(["DA", "UH", "E"])
+
+def move(room, AI,LockedDoor,nightmare = False, AudioLure = False, skip = None):
     rnd = random.randint(1, 100)
     if AI > 80 and not nightmare and not AudioLure:
         AI = 80
@@ -26,6 +54,8 @@ def move(room, AI,LockedDoor,nightmare = False, AudioLure = False):
             else:
                 return choice
         elif room == "DB":
+            if nightmare:
+                return DB_exits.draw(skip)
             return random.choice(["DA", "UH", "E"])
         elif room == "LH":
             return random.choice(["You", "C", "A" if not nightmare else "You"])
@@ -82,17 +112,19 @@ def AudioLure(room, AI, AudioLureRoom, LockedDoor, Nightmare):
         if (((room == "DA" and AudioLureRoom == "LH") or (room == "LH" and AudioLureRoom == "DA")) and LockedDoor == "DA") or (((room == "BH" and AudioLureRoom == "E") or (room == "E" and AudioLureRoom == "BH")) and LockedDoor == "E"):
             sfx.play("metal_door_bang")
             return room
+        if Nightmare and room == "DB":
+            DB_exits.use(AudioLureRoom)
         return AudioLureRoom
     else:
         ALUsed += 1
         while True:
-            roomToMove = move(room, 100, LockedDoor,Nightmare, AudioLure = True)
+            roomToMove = move(room, 100, LockedDoor,Nightmare, AudioLure = True, skip = AudioLureRoom)
             if room == "BH" and AudioLureRoom == "BR" and LockedDoor == "E":
                 sfx.play("metal_door_bang")
                 return room
             elif room == "C" and AudioLureRoom == "LH":
                     return room
-            elif room == "B" and AudioLureRoom == "LH":
+            elif room == "A" and AudioLureRoom == "LH":
                 return room
             elif Nightmare and room == "BH" and AudioLureRoom == "BR":
                 return "E"
@@ -112,4 +144,5 @@ def AudioLure(room, AI, AudioLureRoom, LockedDoor, Nightmare):
 def reset_audio_lures():
     global ALUsed
     ALUsed = 0
+    DB_exits.reset()
     
